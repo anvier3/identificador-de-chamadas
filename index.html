@@ -8,10 +8,12 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="ID Chamadas" />
+    <meta name="apple-mobile-web-app-title" content="Identificador" />
     <meta name="description" content="Consulte números, bloqueie spam, registre denúncias, contatos e histórico de chamadas. Salva no seu aparelho, sem login e sem APK." />
-    <link rel="icon" href="data:," />
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Identificador de Chamadas Público","short_name":"ID Chamadas","start_url":".","display":"standalone","background_color":"%23000000","theme_color":"%230b3b2e","icons":[]}' />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <title>Identificador de Chamadas Público</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -245,19 +247,7 @@
       .field input:focus,.field select:focus,.field textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
       .form-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-      /* ---------- Instalar ---------- */
-      .install{
-        margin-top:26px;background:var(--accent-strong);color:#eafff3;border-radius:var(--radius);
-        padding:20px 18px;
-      }
-      @media (prefers-color-scheme: dark){ .install{background:#0d2c1e;color:#dcf2e7} }
-      .install h2{margin:0;font-size:1.25rem;font-weight:900}
-      .install p{margin:8px 0 0;line-height:1.55;font-size:.95rem;opacity:.92}
-      .install ol{margin:14px 0 0;padding-left:20px;line-height:1.65;font-size:.95rem}
-      .install ol li{margin-bottom:4px}
-      .install .cols{display:grid;gap:16px;margin-top:6px}
-      @media (min-width:620px){ .install .cols{grid-template-columns:1fr 1fr} }
-      .install h3{margin:12px 0 0;font-size:.95rem;font-weight:900}
+      /* ---------- Nota ---------- */
       .note{
         margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
         padding:15px 16px;font-size:.9rem;color:var(--muted);line-height:1.55;
@@ -922,6 +912,17 @@
 
         renderAll();
       })();
+    </script>
+    <script>
+      /* PWA: registra o service worker para o Chrome permitir instalar
+         e para o app abrir offline a partir do cache. */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {
+            return navigator.serviceWorker.register("data:application/javascript;base64,LyogSWRlbnRpZmljYWRvciBkZSBDaGFtYWRhcyDigJQgc2VydmljZSB3b3JrZXIgKGNhY2hlIG9mZmxpbmUpICovCnZhciBDQUNIRV9OQU1FID0gImlkZW50aWZpY2Fkb3ItZGUtY2hhbWFkYXMtdjEiOwp2YXIgQ09SRV9GSUxFUyA9IFsKICAiLi8iLAogICIuL2luZGV4Lmh0bWwiLAogICIuL21hbmlmZXN0LndlYm1hbmlmZXN0IiwKICAiLi9pY29uLTE5Mi5wbmciLAogICIuL2ljb24tNTEyLnBuZyIsCiAgIi4vaWNvbi1tYXNrYWJsZS01MTIucG5nIgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKAogICAgICAgIENPUkVfRklMRVMubWFwKGZ1bmN0aW9uICh1cmwpIHsKICAgICAgICAgIHJldHVybiBjYWNoZS5hZGQodXJsKS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNlZ3VlIG1lc21vIHNlIHVtIGFycXVpdm8gZmFsaGFyICovIH0pOwogICAgICAgIH0pCiAgICAgICk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsKICAgIH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbCgKICAgICAgICBrZXlzLm1hcChmdW5jdGlvbiAoa2V5KSB7CiAgICAgICAgICBpZiAoa2V5ICE9PSBDQUNIRV9OQU1FKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgICAgcmV0dXJuIG51bGw7CiAgICAgICAgfSkKICAgICAgKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7CiAgICB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciByZXF1ZXN0ID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CgogIC8qIE5hdmVnYcOnw6NvIChhYnJpciBvIGFwcCk6IHJlZGUgcHJpbWVpcm8sIHBhcmEgcGVnYXIgYXR1YWxpemHDp8O1ZXM7CiAgICAgc2VtIHJlZGUsIHVzYSBhIGPDs3BpYSBndWFyZGFkYSBlbSBjYWNoZS4gKi8KICBpZiAocmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBldmVudC5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzcG9uc2UpIHsKICAgICAgICB2YXIgY29weSA9IHJlc3BvbnNlLmNsb25lKCk7CiAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgICAgIGNhY2hlLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7CiAgICAgICAgfSk7CiAgICAgICAgcmV0dXJuIHJlc3BvbnNlOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIiwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgICByZXR1cm4gY2FjaGVkIHx8IGNhY2hlcy5tYXRjaCgiLi8iLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBEZW1haXMgYXJxdWl2b3MgZG8gcHLDs3ByaW8gc2l0ZTogY2FjaGUgcHJpbWVpcm8sIHJlZGUgY29tbyByZXNlcnZhLiAqLwogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcXVlc3QsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICBpZiAoY2FjaGVkKSByZXR1cm4gY2FjaGVkOwogICAgICByZXR1cm4gZmV0Y2gocmVxdWVzdCkudGhlbihmdW5jdGlvbiAocmVzcG9uc2UpIHsKICAgICAgICBpZiAocmVzcG9uc2UgJiYgcmVzcG9uc2Uuc3RhdHVzID09PSAyMDAgJiYgbmV3IFVSTChyZXF1ZXN0LnVybCkub3JpZ2luID09PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgewogICAgICAgICAgdmFyIGNvcHkgPSByZXNwb25zZS5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgICAgICAgY2FjaGUucHV0KHJlcXVlc3QsIGNvcHkpOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXNwb25zZTsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo=");
+          }).catch(function () { /* sem service worker, a página funciona igual */ });
+        });
+      }
     </script>
   </body>
 </html>
