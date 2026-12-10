@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b3b2e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ID Chamadas" />
+    <meta name="description" content="Consulte números, bloqueie spam, registre denúncias, contatos e histórico de chamadas. Salva no seu aparelho, sem login e sem APK." />
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Identificador de Chamadas Público","short_name":"ID Chamadas","start_url":".","display":"standalone","background_color":"%23000000","theme_color":"%230b3b2e","icons":[]}' />
+    <title>Identificador de Chamadas Público</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#eef2f0;
+        --bg-soft:#e3eae6;
+        --surface:#ffffff;
+        --surface-2:#f2f5f3;
+        --surface-3:#e8edea;
+        --text:#0c1a14;
+        --muted:#5b6b62;
+        --muted-2:#84948a;
+        --border:#d3ddd6;
+        --border-strong:#b9c8bd;
+        --accent:#0b6e4f;
+        --accent-strong:#084c36;
+        --accent-soft:#dcf2e7;
+        --accent-text:#ffffff;
+        --safe:#0b6e4f;
+        --safe-bg:#dcf2e7;
+        --danger:#b42318;
+        --danger-bg:#fdecea;
+        --danger-strong:#912018;
+        --warn:#b54708;
+        --warn-bg:#fef3e2;
+        --info:#175cd3;
+        --info-bg:#e6eefc;
+        --unknown-bg:#eceff1;
+        --shadow:0 10px 30px rgba(12,26,20,.10);
+        --radius:18px;
+        --radius-sm:12px;
+        --bottom-padding:0px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#000000;
+          --bg-soft:#0a0d0b;
+          --surface:#121613;
+          --surface-2:#1a1f1b;
+          --surface-3:#232a24;
+          --text:#f2f5f2;
+          --muted:#a3b0a6;
+          --muted-2:#7e8c81;
+          --border:#263028;
+          --border-strong:#35443a;
+          --accent:#22c07a;
+          --accent-strong:#2fd68a;
+          --accent-soft:#123527;
+          --accent-text:#04120b;
+          --safe:#2fd68a;
+          --safe-bg:#123527;
+          --danger:#ff7a6e;
+          --danger-bg:#3d1712;
+          --danger-strong:#ff9a8f;
+          --warn:#ffb25e;
+          --warn-bg:#3a2708;
+          --info:#7db4ff;
+          --info-bg:#12283f;
+          --unknown-bg:#232a24;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--text);
+        font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+        -webkit-font-smoothing:antialiased;
+        padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),a.btn{min-height:44px}
+      button{font-family:inherit;cursor:pointer}
+      input,select,textarea{font-family:inherit}
+      .mono{font-family:"DM Mono",ui-monospace,monospace}
+
+      .wrap{max-width:760px;margin:0 auto;padding:20px 16px 8px}
+
+      /* ---------- Cabeçalho da consulta ---------- */
+      .lead{padding:10px 2px 0}
+      .lead h1{
+        margin:0;
+        font-size:clamp(1.7rem,6vw,2.4rem);
+        line-height:1.05;
+        font-weight:900;
+        letter-spacing:-.02em;
+      }
+      .lead h1 em{font-style:normal;color:var(--accent)}
+      .lead p{margin:10px 0 0;color:var(--muted);font-size:1rem;line-height:1.5;max-width:56ch}
+
+      .stats{
+        display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 0;
+      }
+      .stat{
+        background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+        padding:12px 10px;text-align:left;min-width:0;overflow:hidden;
+      }
+      @media (max-width:560px){
+        .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
+      .stat b{display:block;font-size:1.35rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+      .stat span{display:block;margin-top:5px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+      .stat.red b{color:var(--danger)}
+      .stat.amber b{color:var(--warn)}
+
+      /* ---------- Consulta ---------- */
+      .lookup{
+        margin-top:14px;background:var(--surface);border:1px solid var(--border);
+        border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+      }
+      .lookup label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+      .lookup-row{display:flex;gap:8px}
+      .lookup-row input{
+        flex:1;min-width:0;font-size:1.15rem;font-weight:500;padding:12px 14px;
+        border-radius:var(--radius-sm);border:1.5px solid var(--border-strong);
+        background:var(--surface-2);color:var(--text);
+      }
+      .lookup-row input:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        border-radius:var(--radius-sm);border:1px solid transparent;
+        padding:10px 16px;font-size:.95rem;font-weight:700;text-decoration:none;
+        background:var(--surface-2);color:var(--text);border-color:var(--border);
+        transition:transform .08s ease, background .15s ease;white-space:nowrap;flex:0 0 auto;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+      .btn.primary:hover{background:var(--accent-strong)}
+      .btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+      .btn.ghost{background:transparent}
+      .btn.small{min-height:38px;padding:6px 12px;font-size:.85rem;border-radius:10px}
+      .btn.block{width:100%}
+      .lookup-hint{margin:10px 0 0;font-size:.85rem;color:var(--muted);line-height:1.45}
+
+      /* ---------- Veredito ---------- */
+      .verdict{margin-top:14px;border-radius:var(--radius);padding:18px;border:1.5px solid;display:none}
+      .verdict.show{display:block}
+      .verdict .v-top{display:flex;gap:14px;align-items:flex-start}
+      .v-icon{
+        flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+      }
+      .v-icon svg{width:28px;height:28px}
+      .verdict h2{margin:0;font-size:1.3rem;font-weight:900;line-height:1.15}
+      .verdict .v-number{margin:3px 0 0;font-size:1rem;color:inherit;opacity:.85}
+      .verdict .v-desc{margin:10px 0 0;line-height:1.5;font-size:.95rem}
+      .verdict .v-meta{margin:8px 0 0;font-size:.85rem;opacity:.8}
+      .v-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+      .verdict.safe{background:var(--safe-bg);border-color:var(--safe);color:var(--text)}
+      .verdict.safe .v-icon{background:var(--safe);color:#fff}
+      @media (prefers-color-scheme: dark){ .verdict.safe .v-icon{color:#04120b} }
+      .verdict.danger{background:var(--danger-bg);border-color:var(--danger);color:var(--text)}
+      .verdict.danger .v-icon{background:var(--danger);color:#fff}
+      .verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--text)}
+      .verdict.warn .v-icon{background:var(--warn);color:#fff}
+      .verdict.info{background:var(--info-bg);border-color:var(--info);color:var(--text)}
+      .verdict.info .v-icon{background:var(--info);color:#fff}
+      .verdict.unknown{background:var(--unknown-bg);border-color:var(--border-strong);color:var(--text)}
+      .verdict.unknown .v-icon{background:var(--surface-3);color:var(--muted)}
+
+      /* ---------- Seções / listas ---------- */
+      .view{display:none}
+      .view.active{display:block}
+      .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 12px}
+      .section-head h2{margin:0;font-size:1.35rem;font-weight:900;letter-spacing:-.01em}
+      .section-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem;line-height:1.45}
+      .searchbar{margin:0 0 12px}
+      .searchbar input{
+        width:100%;padding:12px 14px;font-size:1rem;border-radius:var(--radius-sm);
+        border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text);
+      }
+      .searchbar input:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+
+      .list{display:flex;flex-direction:column;gap:8px}
+      .item{
+        display:flex;gap:12px;align-items:flex-start;background:var(--surface);
+        border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;
+      }
+      .avatar{
+        flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+        background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:1rem;
+      }
+      .avatar.red{background:var(--danger-bg);color:var(--danger)}
+      .avatar.amber{background:var(--warn-bg);color:var(--warn)}
+      .avatar.gray{background:var(--surface-3);color:var(--muted)}
+      .avatar svg{width:22px;height:22px}
+      .item-main{flex:1;min-width:0}
+      .item-main .name{font-weight:700;font-size:1rem;line-height:1.25;word-break:break-word}
+      .item-main .num{font-size:.92rem;color:var(--muted);margin-top:2px}
+      .item-main .sub{font-size:.83rem;color:var(--muted);margin-top:4px;line-height:1.45;word-break:break-word}
+      .item-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+      .icon-btn{
+        width:40px;height:40px;min-height:40px;border-radius:10px;border:1px solid var(--border);
+        background:var(--surface-2);color:var(--text);display:grid;place-items:center;padding:0;
+      }
+      .icon-btn svg{width:19px;height:19px}
+      .icon-btn.red{color:var(--danger)}
+      .tag{
+        display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700;
+        letter-spacing:.03em;text-transform:uppercase;vertical-align:2px;margin-left:6px;
+      }
+      .tag.red{background:var(--danger-bg);color:var(--danger)}
+      .tag.amber{background:var(--warn-bg);color:var(--warn)}
+      .tag.green{background:var(--safe-bg);color:var(--safe)}
+      .tag.blue{background:var(--info-bg);color:var(--info)}
+      .tag.gray{background:var(--surface-3);color:var(--muted)}
+
+      .empty{
+        border:1.5px dashed var(--border-strong);border-radius:var(--radius);
+        padding:26px 18px;text-align:center;color:var(--muted);background:var(--surface);
+      }
+      .empty b{display:block;color:var(--text);font-size:1.02rem;margin-bottom:5px}
+      .empty p{margin:0;line-height:1.5;font-size:.92rem}
+
+      /* ---------- Formulários ---------- */
+      .form-card{
+        background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+        padding:16px;margin:0 0 14px;display:none;
+      }
+      .form-card.open{display:block}
+      .form-card h3{margin:0 0 12px;font-size:1.05rem;font-weight:900}
+      .field{margin-bottom:12px}
+      .field label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+      .field input,.field select,.field textarea{
+        width:100%;padding:12px 13px;font-size:1rem;border-radius:var(--radius-sm);
+        border:1.5px solid var(--border-strong);background:var(--surface-2);color:var(--text);
+      }
+      .field textarea{min-height:76px;resize:vertical}
+      .field input:focus,.field select:focus,.field textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+      .form-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+      /* ---------- Instalar ---------- */
+      .install{
+        margin-top:26px;background:var(--accent-strong);color:#eafff3;border-radius:var(--radius);
+        padding:20px 18px;
+      }
+      @media (prefers-color-scheme: dark){ .install{background:#0d2c1e;color:#dcf2e7} }
+      .install h2{margin:0;font-size:1.25rem;font-weight:900}
+      .install p{margin:8px 0 0;line-height:1.55;font-size:.95rem;opacity:.92}
+      .install ol{margin:14px 0 0;padding-left:20px;line-height:1.65;font-size:.95rem}
+      .install ol li{margin-bottom:4px}
+      .install .cols{display:grid;gap:16px;margin-top:6px}
+      @media (min-width:620px){ .install .cols{grid-template-columns:1fr 1fr} }
+      .install h3{margin:12px 0 0;font-size:.95rem;font-weight:900}
+      .note{
+        margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+        padding:15px 16px;font-size:.9rem;color:var(--muted);line-height:1.55;
+      }
+      .note b{color:var(--text)}
+
+      /* ---------- Navegação inferior ---------- */
+      .tabbar{
+        position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:760px;
+        background:var(--surface);border-top:1px solid var(--border);
+        padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        display:grid;grid-template-columns:repeat(5,1fr);gap:2px;z-index:40;
+      }
+      .tab{
+        border:0;background:transparent;color:var(--muted);border-radius:12px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+        padding:7px 2px;font-size:.68rem;font-weight:700;min-height:56px;
+      }
+      .tab svg{width:23px;height:23px}
+      .tab.active{color:var(--accent);background:var(--accent-soft)}
+
+      /* ---------- Toast ---------- */
+      .toast{
+        position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;
+        font-size:.92rem;font-weight:700;opacity:0;pointer-events:none;transition:all .25s ease;
+        z-index:60;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shadow);
+      }
+      .toast.show{opacity:1;transform:translate(-50%,0)}
+
+      @media (prefers-reduced-motion: reduce){
+        *{transition:none !important;scroll-behavior:auto !important}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ============ CONSULTAR ============ -->
+      <section class="view active" id="view-consultar">
+        <div class="lead">
+          <h1>Quem está <em>te ligando?</em></h1>
+          <p>Digite um número para ver o veredito com base nos seus contatos, bloqueios e denúncias salvos neste aparelho.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="st-contacts">0</b><span>Contatos</span></div>
+          <div class="stat red"><b id="st-blocked">0</b><span>Bloqueados</span></div>
+          <div class="stat amber"><b id="st-reports">0</b><span>Denúncias</span></div>
+          <div class="stat"><b id="st-history">0</b><span>Chamadas</span></div>
+        </div>
+
+        <div class="lookup">
+          <label for="lookup-input">Consultar número</label>
+          <div class="lookup-row">
+            <input id="lookup-input" class="mono" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 98765-4321" />
+            <button class="btn primary" id="lookup-btn" type="button">Consultar</button>
+          </div>
+          <p class="lookup-hint">Pode digitar com DDD, espaços e traços — a consulta ignora a formatação.</p>
+
+          <div class="verdict" id="verdict" role="status"></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h2>Chamadas recentes</h2>
+            <p>As últimas registradas no seu histórico.</p>
+          </div>
+          <button class="btn small" type="button" data-goto="historico">Ver tudo</button>
+        </div>
+        <div class="list" id="recent-list"></div>
+
+        <div class="install">
+          <h2>Usar como aplicativo — sem APK</h2>
+          <p>Esta página funciona como app: abre em tela cheia pela tela inicial e guarda seus dados neste aparelho. Não precisa baixar nem instalar APK.</p>
+          <div class="cols">
+            <div>
+              <h3>No Chrome (Android)</h3>
+              <ol>
+                <li>Abra esta página no Chrome.</li>
+                <li>Toque nos três pontinhos ⋮ no canto superior.</li>
+                <li>Toque em <b>“Adicionar à tela inicial”</b> ou <b>“Instalar app”</b>.</li>
+                <li>Confirme em <b>Adicionar</b> — o ícone aparece na tela inicial.</li>
+              </ol>
+            </div>
+            <div>
+              <h3>No iPhone (Safari)</h3>
+              <ol>
+                <li>Abra esta página no Safari.</li>
+                <li>Toque no botão de compartilhar.</li>
+                <li>Toque em <b>“Adicionar à Tela de Início”</b>.</li>
+                <li>Confirme em <b>Adicionar</b>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Como funciona a identificação:</b> o veredito usa apenas o que você salvou aqui — seus contatos, sua lista de bloqueio e suas denúncias. Ele não consulta bases públicas de números e, como página de site, não consegue bloquear a ligação na hora em que ela toca; a lista serve para você reconhecer e registrar os números.
+        </div>
+      </section>
+
+      <!-- ============ HISTÓRICO ============ -->
+      <section class="view" id="view-historico">
+        <div class="section-head">
+          <div>
+            <h2>Histórico de chamadas</h2>
+            <p>Registre as ligações que você recebeu ou fez.</p>
+          </div>
+          <button class="btn primary small" type="button" data-toggle-form="form-history">+ Registrar</button>
+        </div>
+
+        <form class="form-card" id="form-history">
+          <h3>Registrar chamada</h3>
+          <div class="field">
+            <label for="h-number">Número</label>
+            <input id="h-number" class="mono" type="tel" inputmode="tel" placeholder="(11) 98765-4321" required />
+          </div>
+          <div class="field">
+            <label for="h-type">Tipo</label>
+            <select id="h-type">
+              <option value="recebida">Recebida</option>
+              <option value="feita">Feita</option>
+              <option value="perdida">Perdida</option>
+              <option value="bloqueada">Bloqueada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="h-when">Data e hora</label>
+            <input id="h-when" type="datetime-local" />
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Salvar no histórico</button>
+            <button class="btn" type="button" data-toggle-form="form-history">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="searchbar"><input id="history-search" type="search" placeholder="Buscar no histórico…" /></div>
+        <div class="list" id="history-list"></div>
+      </section>
+
+      <!-- ============ CONTATOS ============ -->
+      <section class="view" id="view-contatos">
+        <div class="section-head">
+          <div>
+            <h2>Contatos</h2>
+            <p>Números conhecidos aparecem como seguros na consulta.</p>
+          </div>
+          <button class="btn primary small" type="button" data-toggle-form="form-contact">+ Novo contato</button>
+        </div>
+
+        <form class="form-card" id="form-contact">
+          <h3>Novo contato</h3>
+          <div class="field">
+            <label for="c-name">Nome</label>
+            <input id="c-name" type="text" placeholder="Ex.: Maria Silva" required />
+          </div>
+          <div class="field">
+            <label for="c-number">Número</label>
+            <input id="c-number" class="mono" type="tel" inputmode="tel" placeholder="(11) 98765-4321" required />
+          </div>
+          <div class="field">
+            <label for="c-note">Observação (opcional)</label>
+            <input id="c-note" type="text" placeholder="Ex.: banco, família, trabalho…" />
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Salvar contato</button>
+            <button class="btn" type="button" data-toggle-form="form-contact">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="searchbar"><input id="contact-search" type="search" placeholder="Buscar contato…" /></div>
+        <div class="list" id="contact-list"></div>
+      </section>
+
+      <!-- ============ BLOQUEIOS ============ -->
+      <section class="view" id="view-bloqueios">
+        <div class="section-head">
+          <div>
+            <h2>Lista de bloqueio</h2>
+            <p>Números que você marcou para não atender.</p>
+          </div>
+          <button class="btn primary small" type="button" data-toggle-form="form-block">+ Bloquear</button>
+        </div>
+
+        <form class="form-card" id="form-block">
+          <h3>Bloquear número</h3>
+          <div class="field">
+            <label for="b-number">Número</label>
+            <input id="b-number" class="mono" type="tel" inputmode="tel" placeholder="(11) 98765-4321" required />
+          </div>
+          <div class="field">
+            <label for="b-name">Nome / quem é (opcional)</label>
+            <input id="b-name" type="text" placeholder="Ex.: telemarketing da operadora" />
+          </div>
+          <div class="field">
+            <label for="b-reason">Motivo (opcional)</label>
+            <input id="b-reason" type="text" placeholder="Ex.: liga todo dia oferecendo plano" />
+          </div>
+          <div class="form-actions">
+            <button class="btn danger" type="submit">Bloquear número</button>
+            <button class="btn" type="button" data-toggle-form="form-block">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="searchbar"><input id="block-search" type="search" placeholder="Buscar nos bloqueados…" /></div>
+        <div class="list" id="block-list"></div>
+      </section>
+
+      <!-- ============ DENÚNCIAS ============ -->
+      <section class="view" id="view-denuncias">
+        <div class="section-head">
+          <div>
+            <h2>Denúncias de spam</h2>
+            <p>Suas denúncias alimentam o veredito da consulta.</p>
+          </div>
+          <button class="btn primary small" type="button" data-toggle-form="form-report">+ Denunciar</button>
+        </div>
+
+        <form class="form-card" id="form-report">
+          <h3>Denunciar número</h3>
+          <div class="field">
+            <label for="r-number">Número</label>
+            <input id="r-number" class="mono" type="tel" inputmode="tel" placeholder="(11) 98765-4321" required />
+          </div>
+          <div class="field">
+            <label for="r-category">Tipo de denúncia</label>
+            <select id="r-category">
+              <option value="Spam">Spam</option>
+              <option value="Golpe">Golpe / fraude</option>
+              <option value="Telemarketing">Telemarketing</option>
+              <option value="Cobrança">Cobrança indevida</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-desc">O que aconteceu? (opcional)</label>
+            <textarea id="r-desc" placeholder="Ex.: ligou dizendo ser do banco e pediu minha senha"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Salvar denúncia</button>
+            <button class="btn" type="button" data-toggle-form="form-report">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="searchbar"><input id="report-search" type="search" placeholder="Buscar nas denúncias…" /></div>
+        <div class="list" id="report-list"></div>
+      </section>
+    </main>
+
+    <!-- ============ NAVEGAÇÃO ============ -->
+    <nav class="tabbar" aria-label="Navegação principal">
+      <button class="tab active" type="button" data-goto="consultar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        Consultar
+      </button>
+      <button class="tab" type="button" data-goto="historico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+        Histórico
+      </button>
+      <button class="tab" type="button" data-goto="contatos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contatos
+      </button>
+      <button class="tab" type="button" data-goto="bloqueios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+        Bloqueios
+      </button>
+      <button class="tab" type="button" data-goto="denuncias">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        Denúncias
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function(){
+        "use strict";
+        var KEY = "idchamadas_publico_v1";
+
+        /* ---------- Estado ---------- */
+        function emptyState(){ return { contacts:[], blocked:[], reports:[], history:[] }; }
+        function load(){
+          try{
+            var raw = localStorage.getItem(KEY);
+            if(!raw) return emptyState();
+            var data = JSON.parse(raw);
+            if(!data || typeof data !== "object") return emptyState();
+            return {
+              contacts: Array.isArray(data.contacts) ? data.contacts : [],
+              blocked:  Array.isArray(data.blocked)  ? data.blocked  : [],
+              reports:  Array.isArray(data.reports)  ? data.reports  : [],
+              history:  Array.isArray(data.history)  ? data.history  : []
+            };
+          }catch(e){ return emptyState(); }
+        }
+        var state = load();
+        function save(){
+          try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+        }
+        function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+        /* ---------- Telefone ---------- */
+        function digits(num){ return String(num || "").replace(/\D/g,""); }
+        function sameNumber(a,b){
+          var da = digits(a), db = digits(b);
+          if(!da || !db) return false;
+          if(da === db) return true;
+          // ignora o 55 do Brasil na comparação
+          var na = da.length > 11 && da.indexOf("55") === 0 ? da.slice(2) : da;
+          var nb = db.length > 11 && db.indexOf("55") === 0 ? db.slice(2) : db;
+          return na === nb;
+        }
+        function formatPhone(num){
+          var d = digits(num);
+          if(d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+          if(d.length === 11) return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7);
+          if(d.length === 10) return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6);
+          if(d.length === 9)  return d.slice(0,5) + "-" + d.slice(5);
+          if(d.length === 8)  return d.slice(0,4) + "-" + d.slice(4);
+          return String(num || "");
+        }
+        function fmtDateTime(ts){
+          var d = new Date(ts);
+          if(isNaN(d.getTime())) return "";
+          return d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+        }
+        function esc(s){
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+          });
+        }
+        function initials(name){
+          var parts = String(name || "?").trim().split(/\s+/);
+          var a = (parts[0] || "?").charAt(0);
+          var b = parts.length > 1 ? parts[parts.length-1].charAt(0) : "";
+          return (a + b).toUpperCase();
+        }
+
+        /* ---------- Buscas no estado ---------- */
+        function findContact(num){ for(var i=0;i<state.contacts.length;i++){ if(sameNumber(state.contacts[i].number, num)) return state.contacts[i]; } return null; }
+        function findBlocked(num){ for(var i=0;i<state.blocked.length;i++){ if(sameNumber(state.blocked[i].number, num)) return state.blocked[i]; } return null; }
+        function reportsFor(num){ return state.reports.filter(function(r){ return sameNumber(r.number, num); }); }
+        function nameFor(num){
+          var c = findContact(num); if(c) return c.name;
+          var b = findBlocked(num); if(b && b.name) return b.name;
+          return null;
+        }
+
+        /* ---------- Veredito ---------- */
+        function getVerdict(num){
+          var blocked = findBlocked(num);
+          if(blocked){
+            return { level:"danger", icon:"ban", title:"Número bloqueado",
+              desc:"Este número está na sua lista de bloqueio" + (blocked.reason ? ": " + blocked.reason : "."),
+              meta:"Bloqueado em " + fmtDateTime(blocked.date) };
+          }
+          var reps = reportsFor(num);
+          var hasGolpe = reps.some(function(r){ return r.category === "Golpe"; });
+          if(reps.length >= 3 || (hasGolpe && reps.length >= 2)){
+            return { level:"danger", icon:"shield", title:"Alto risco de spam",
+              desc:"Você já denunciou este número " + reps.length + " vez" + (reps.length>1?"es":"") + ". Melhor não atender e manter bloqueado.",
+              meta:"Categorias: " + reps.map(function(r){return r.category;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(", ") };
+          }
+          if(reps.length >= 1){
+            return { level:"warn", icon:"shield", title: hasGolpe ? "Suspeito de golpe" : "Suspeito de spam",
+              desc:"Você denunciou este número " + reps.length + " vez" + (reps.length>1?"es":"") + " como " + reps[reps.length-1].category.toLowerCase() + ". Atenda com cuidado.",
+              meta:"Última denúncia em " + fmtDateTime(reps[reps.length-1].date) };
+          }
+          var contact = findContact(num);
+          if(contact){
+            return { level:"safe", icon:"check", title:"Contato conhecido",
+              desc:"Este número está salvo nos seus contatos como " + contact.name + (contact.note ? " (" + contact.note + ")" : "") + ".",
+              meta:"" };
+          }
+          return { level:"unknown", icon:"question", title:"Número desconhecido",
+            desc:"Este número não está nos seus contatos, não foi denunciado e não está bloqueado. Se ligar de novo oferecendo algo ou pedindo dados, você pode denunciar e bloquear por aqui.",
+            meta:"" };
+        }
+
+        var ICONS = {
+          ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',
+          shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+          check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+          question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+          phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>',
+          trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+          inCall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 11-5-5-5 5"/><path d="M17 18l-5-5-5 5" opacity="0"/><path d="M12 6v12" opacity="0"/><polyline points="7 13 12 8 17 13"/></svg>'
+        };
+
+        /* ---------- Toast ---------- */
+        var toastEl = document.getElementById("toast"), toastTimer = null;
+        function toast(msg){
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+        }
+
+        /* ---------- Navegação ---------- */
+        function goto(view){
+          document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+          var el = document.getElementById("view-" + view);
+          if(el) el.classList.add("active");
+          document.querySelectorAll(".tab").forEach(function(t){
+            t.classList.toggle("active", t.getAttribute("data-goto") === view);
+          });
+          window.scrollTo({ top:0 });
+        }
+        document.querySelectorAll("[data-goto]").forEach(function(el){
+          el.addEventListener("click", function(){ goto(el.getAttribute("data-goto")); });
+        });
+        document.querySelectorAll("[data-toggle-form]").forEach(function(el){
+          el.addEventListener("click", function(){
+            var f = document.getElementById(el.getAttribute("data-toggle-form"));
+            if(f) f.classList.toggle("open");
+          });
+        });
+        function openForm(id){ var f = document.getElementById(id); if(f) f.classList.add("open"); }
+        function closeForm(id){ var f = document.getElementById(id); if(f){ f.classList.remove("open"); f.reset(); } }
+
+        /* ---------- Ações rápidas (usadas no veredito e nas listas) ---------- */
+        function blockNumber(num, name, reason){
+          if(findBlocked(num)){ toast("Este número já está bloqueado."); return; }
+          state.blocked.unshift({ id:uid(), number:num, name:name || "", reason:reason || "", date:Date.now() });
+          save(); renderAll(); toast("Número bloqueado.");
+        }
+        function unblock(id){
+          state.blocked = state.blocked.filter(function(b){ return b.id !== id; });
+          save(); renderAll(); toast("Número desbloqueado.");
+        }
+        function quickReport(num){
+          goto("denuncias"); openForm("form-report");
+          document.getElementById("r-number").value = formatPhone(num);
+        }
+        function quickContact(num){
+          goto("contatos"); openForm("form-contact");
+          document.getElementById("c-number").value = formatPhone(num);
+        }
+        function logCall(num, type){
+          state.history.unshift({ id:uid(), number:num, type:type, date:Date.now() });
+          save(); renderAll();
+        }
+
+        /* ---------- Consulta ---------- */
+        var lastLookup = "";
+        function doLookup(){
+          var input = document.getElementById("lookup-input");
+          var raw = input.value.trim();
+          var box = document.getElementById("verdict");
+          if(digits(raw).length < 8){
+            box.className = "verdict show warn";
+            box.innerHTML = '<div class="v-top"><div class="v-icon">' + ICONS.question + '</div><div>' +
+              '<h2>Digite o número completo</h2><p class="v-desc">Informe o número com DDD para consultar — por exemplo, (11) 98765-4321.</p></div></div>';
+            return;
+          }
+          lastLookup = raw;
+          var v = getVerdict(raw);
+          var isBlocked = !!findBlocked(raw);
+          var isContact = !!findContact(raw);
+          var html = '<div class="v-top"><div class="v-icon">' + ICONS[v.icon] + '</div><div>' +
+            '<h2>' + esc(v.title) + '</h2>' +
+            '<p class="v-number mono">' + esc(formatPhone(raw)) + '</p></div></div>' +
+            '<p class="v-desc">' + esc(v.desc) + '</p>';
+          if(v.meta) html += '<p class="v-meta">' + esc(v.meta) + '</p>';
+          html += '<div class="v-actions">' +
+            '<a class="btn" href="tel:+' + esc(digits(raw)) + '">' + 'Ligar' + '</a>';
+          if(!isBlocked) html += '<button class="btn danger" type="button" id="v-block">Bloquear</button>';
+          html += '<button class="btn" type="button" id="v-report">Denunciar spam</button>';
+          if(!isContact) html += '<button class="btn" type="button" id="v-contact">Salvar contato</button>';
+          html += '<button class="btn ghost" type="button" id="v-log">Registrar chamada</button>';
+          html += '</div>';
+          box.className = "verdict show " + v.level;
+          box.innerHTML = html;
+          var bBtn = document.getElementById("v-block");
+          if(bBtn) bBtn.addEventListener("click", function(){ blockNumber(raw, nameFor(raw) || "", ""); doLookup(); });
+          document.getElementById("v-report").addEventListener("click", function(){ quickReport(raw); });
+          var cBtn = document.getElementById("v-contact");
+          if(cBtn) cBtn.addEventListener("click", function(){ quickContact(raw); });
+          document.getElementById("v-log").addEventListener("click", function(){ logCall(raw, "recebida"); toast("Chamada registrada no histórico."); });
+        }
+        document.getElementById("lookup-btn").addEventListener("click", doLookup);
+        document.getElementById("lookup-input").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); doLookup(); } });
+
+        /* ---------- Renders ---------- */
+        function emptyHTML(title, text){
+          return '<div class="empty"><b>' + esc(title) + '</b><p>' + esc(text) + '</p></div>';
+        }
+        function tagFor(num){
+          if(findBlocked(num)) return '<span class="tag red">Bloqueado</span>';
+          var reps = reportsFor(num).length;
+          if(reps >= 3) return '<span class="tag red">' + reps + ' denúncias</span>';
+          if(reps >= 1) return '<span class="tag amber">' + reps + ' denúncia' + (reps>1?'s':'') + '</span>';
+          if(findContact(num)) return '<span class="tag green">Contato</span>';
+          return '';
+        }
+        var TYPE_LABEL = { recebida:"Recebida", feita:"Feita", perdida:"Perdida", bloqueada:"Bloqueada" };
+
+        function renderRecent(){
+          var el = document.getElementById("recent-list");
+          if(!state.history.length){
+            el.innerHTML = emptyHTML("Nenhuma chamada registrada", "Quando registrar uma chamada no histórico, ela aparece aqui.");
+            return;
+          }
+          el.innerHTML = state.history.slice(0,5).map(function(h){
+            var name = nameFor(h.number);
+            return '<div class="item"><div class="avatar gray">' + ICONS.phone + '</div>' +
+              '<div class="item-main"><div class="name">' + esc(name || formatPhone(h.number)) + tagFor(h.number) + '</div>' +
+              '<div class="num mono">' + esc(formatPhone(h.number)) + '</div>' +
+              '<div class="sub">' + esc(TYPE_LABEL[h.type] || h.type) + ' · ' + esc(fmtDateTime(h.date)) + '</div></div></div>';
+          }).join("");
+        }
+
+        function renderHistory(){
+          var q = digits(document.getElementById("history-search").value);
+          var qName = document.getElementById("history-search").value.trim().toLowerCase();
+          var el = document.getElementById("history-list");
+          var items = state.history.filter(function(h){
+            if(!q && !qName) return true;
+            var name = (nameFor(h.number) || "").toLowerCase();
+            return digits(h.number).indexOf(q) !== -1 || name.indexOf(qName) !== -1;
+          });
+          if(!state.history.length){
+            el.innerHTML = emptyHTML("Histórico vazio", "Toque em “+ Registrar” para adicionar a primeira chamada.");
+            return;
+          }
+          if(!items.length){ el.innerHTML = emptyHTML("Nada encontrado", "Nenhuma chamada bate com essa busca."); return; }
+          el.innerHTML = items.map(function(h){
+            var name = nameFor(h.number);
+            var cls = h.type === "bloqueada" ? "red" : (h.type === "perdida" ? "amber" : "gray");
+            return '<div class="item"><div class="avatar ' + cls + '">' + ICONS.phone + '</div>' +
+              '<div class="item-main"><div class="name">' + esc(name || formatPhone(h.number)) + tagFor(h.number) + '</div>' +
+              '<div class="num mono">' + esc(formatPhone(h.number)) + '</div>' +
+              '<div class="sub">' + esc(TYPE_LABEL[h.type] || h.type) + ' · ' + esc(fmtDateTime(h.date)) + '</div></div>' +
+              '<div class="item-actions"><button class="icon-btn red" type="button" data-del-history="' + h.id + '" aria-label="Apagar do histórico">' + ICONS.trash + '</button></div></div>';
+          }).join("");
+          el.querySelectorAll("[data-del-history]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              state.history = state.history.filter(function(h){ return h.id !== btn.getAttribute("data-del-history"); });
+              save(); renderAll(); toast("Registro apagado.");
+            });
+          });
+        }
+
+        function renderContacts(){
+          var q = document.getElementById("contact-search").value.trim().toLowerCase();
+          var el = document.getElementById("contact-list");
+          var items = state.contacts.filter(function(c){
+            return !q || c.name.toLowerCase().indexOf(q) !== -1 || digits(c.number).indexOf(digits(q)) !== -1;
+          }).slice().sort(function(a,b){ return a.name.localeCompare(b.name, "pt-BR"); });
+          if(!state.contacts.length){
+            el.innerHTML = emptyHTML("Nenhum contato salvo", "Toque em “+ Novo contato” para salvar o primeiro número conhecido.");
+            return;
+          }
+          if(!items.length){ el.innerHTML = emptyHTML("Nada encontrado", "Nenhum contato bate com essa busca."); return; }
+          el.innerHTML = items.map(function(c){
+            return '<div class="item"><div class="avatar">' + esc(initials(c.name)) + '</div>' +
+              '<div class="item-main"><div class="name">' + esc(c.name) + tagFor(c.number) + '</div>' +
+              '<div class="num mono">' + esc(formatPhone(c.number)) + '</div>' +
+              (c.note ? '<div class="sub">' + esc(c.note) + '</div>' : '') + '</div>' +
+              '<div class="item-actions">' +
+              '<a class="icon-btn" href="tel:+' + esc(digits(c.number)) + '" aria-label="Ligar para ' + esc(c.name) + '">' + ICONS.phone + '</a>' +
+              '<button class="icon-btn red" type="button" data-del-contact="' + c.id + '" aria-label="Apagar contato">' + ICONS.trash + '</button></div></div>';
+          }).join("");
+          el.querySelectorAll("[data-del-contact]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              state.contacts = state.contacts.filter(function(c){ return c.id !== btn.getAttribute("data-del-contact"); });
+              save(); renderAll(); toast("Contato apagado.");
+            });
+          });
+        }
+
+        function renderBlocked(){
+          var q = document.getElementById("block-search").value.trim().toLowerCase();
+          var el = document.getElementById("block-list");
+          var items = state.blocked.filter(function(b){
+            return !q || digits(b.number).indexOf(digits(q)) !== -1 || (b.name || "").toLowerCase().indexOf(q) !== -1;
+          });
+          if(!state.blocked.length){
+            el.innerHTML = emptyHTML("Nenhum número bloqueado", "Bloqueie um número pela consulta ou pelo botão “+ Bloquear”.");
+            return;
+          }
+          if(!items.length){ el.innerHTML = emptyHTML("Nada encontrado", "Nenhum bloqueado bate com essa busca."); return; }
+          el.innerHTML = items.map(function(b){
+            return '<div class="item"><div class="avatar red">' + ICONS.ban + '</div>' +
+              '<div class="item-main"><div class="name">' + esc(b.name || formatPhone(b.number)) + '</div>' +
+              '<div class="num mono">' + esc(formatPhone(b.number)) + '</div>' +
+              '<div class="sub">' + (b.reason ? esc(b.reason) + ' · ' : '') + 'Bloqueado em ' + esc(fmtDateTime(b.date)) + '</div></div>' +
+              '<div class="item-actions"><button class="btn small" type="button" data-unblock="' + b.id + '">Desbloquear</button></div></div>';
+          }).join("");
+          el.querySelectorAll("[data-unblock]").forEach(function(btn){
+            btn.addEventListener("click", function(){ unblock(btn.getAttribute("data-unblock")); });
+          });
+        }
+
+        function renderReports(){
+          var q = document.getElementById("report-search").value.trim().toLowerCase();
+          var el = document.getElementById("report-list");
+          var items = state.reports.filter(function(r){
+            return !q || digits(r.number).indexOf(digits(q)) !== -1 || r.category.toLowerCase().indexOf(q) !== -1;
+          });
+          if(!state.reports.length){
+            el.innerHTML = emptyHTML("Nenhuma denúncia registrada", "Recebeu spam ou golpe? Toque em “+ Denunciar” e registre o número.");
+            return;
+          }
+          if(!items.length){ el.innerHTML = emptyHTML("Nada encontrado", "Nenhuma denúncia bate com essa busca."); return; }
+          el.innerHTML = items.map(function(r){
+            var total = reportsFor(r.number).length;
+            var tagCls = r.category === "Golpe" ? "red" : "amber";
+            return '<div class="item"><div class="avatar amber">' + ICONS.shield + '</div>' +
+              '<div class="item-main"><div class="name">' + esc(formatPhone(r.number)) + '<span class="tag ' + tagCls + '">' + esc(r.category) + '</span></div>' +
+              '<div class="sub">' + total + ' denúncia' + (total>1?'s':'') + ' sua' + (total>1?'s':'') + ' para este número · ' + esc(fmtDateTime(r.date)) + '</div>' +
+              (r.description ? '<div class="sub">“' + esc(r.description) + '”</div>' : '') + '</div>' +
+              '<div class="item-actions"><button class="icon-btn red" type="button" data-del-report="' + r.id + '" aria-label="Apagar denúncia">' + ICONS.trash + '</button></div></div>';
+          }).join("");
+          el.querySelectorAll("[data-del-report]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              state.reports = state.reports.filter(function(r){ return r.id !== btn.getAttribute("data-del-report"); });
+              save(); renderAll(); toast("Denúncia apagada.");
+            });
+          });
+        }
+
+        function renderStats(){
+          document.getElementById("st-contacts").textContent = state.contacts.length;
+          document.getElementById("st-blocked").textContent = state.blocked.length;
+          document.getElementById("st-reports").textContent = state.reports.length;
+          document.getElementById("st-history").textContent = state.history.length;
+        }
+        function renderAll(){
+          renderStats(); renderRecent(); renderHistory(); renderContacts(); renderBlocked(); renderReports();
+          if(lastLookup) doLookupSilent();
+        }
+        function doLookupSilent(){
+          // Re-renderiza o veredito sem rolar a página (após bloquear/desbloquear etc.)
+          var box = document.getElementById("verdict");
+          if(box.classList.contains("show")) doLookup();
+        }
+
+        /* ---------- Formulários ---------- */
+        document.getElementById("form-contact").addEventListener("submit", function(e){
+          e.preventDefault();
+          var name = document.getElementById("c-name").value.trim();
+          var num = document.getElementById("c-number").value.trim();
+          if(!name || digits(num).length < 8){ toast("Preencha nome e número completo."); return; }
+          var existing = findContact(num);
+          if(existing){ toast("Este número já está nos contatos como " + existing.name + "."); return; }
+          state.contacts.push({ id:uid(), name:name, number:num, note:document.getElementById("c-note").value.trim() });
+          save(); closeForm("form-contact"); renderAll(); toast("Contato salvo.");
+        });
+
+        document.getElementById("form-block").addEventListener("submit", function(e){
+          e.preventDefault();
+          var num = document.getElementById("b-number").value.trim();
+          if(digits(num).length < 8){ toast("Digite o número completo com DDD."); return; }
+          blockNumber(num, document.getElementById("b-name").value.trim(), document.getElementById("b-reason").value.trim());
+          closeForm("form-block");
+        });
+
+        document.getElementById("form-report").addEventListener("submit", function(e){
+          e.preventDefault();
+          var num = document.getElementById("r-number").value.trim();
+          if(digits(num).length < 8){ toast("Digite o número completo com DDD."); return; }
+          state.reports.unshift({ id:uid(), number:num, category:document.getElementById("r-category").value, description:document.getElementById("r-desc").value.trim(), date:Date.now() });
+          save(); closeForm("form-report"); renderAll(); toast("Denúncia registrada.");
+        });
+
+        document.getElementById("form-history").addEventListener("submit", function(e){
+          e.preventDefault();
+          var num = document.getElementById("h-number").value.trim();
+          if(digits(num).length < 8){ toast("Digite o número completo com DDD."); return; }
+          var whenVal = document.getElementById("h-when").value;
+          var ts = whenVal ? new Date(whenVal).getTime() : Date.now();
+          if(isNaN(ts)) ts = Date.now();
+          var type = document.getElementById("h-type").value;
+          state.history.unshift({ id:uid(), number:num, type:type, date:ts });
+          state.history.sort(function(a,b){ return b.date - a.date; });
+          if(type === "bloqueada" && !findBlocked(num)) blockNumber(num, "", "Registrado como chamada bloqueada");
+          save(); closeForm("form-history"); renderAll(); toast("Chamada registrada.");
+        });
+
+        /* ---------- Buscas ---------- */
+        ["history-search","contact-search","block-search","report-search"].forEach(function(id){
+          document.getElementById(id).addEventListener("input", renderAll);
+        });
+
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
